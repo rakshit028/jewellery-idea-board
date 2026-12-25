@@ -2,21 +2,23 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase();
-const {SHOPS,LISTS,TOP,WAYS,MUSEUMS,SPOTS}=window.BOARD;
+const {SHOPS,LISTS,TOP,WAYS,MUSEUMS,SPOTS,OLDLOCKETS}=window.BOARD;
 const STYLES=['Folk and heritage','Strange idea','Antique and myth','Playful','Clean, everyday','Colour and beads','Raw, melted','Future, 3D','Punk and gothic','Nature, creatures','Hand-drawn','Found, recycled'];
-const TYPES=[['rings','Rings'],['earrings','Earrings'],['ear cuffs','Ear cuffs'],['necklaces','Necklaces'],['bracelets','Bracelets'],['charms','Charms'],['brooches','Brooches'],['hair','Hair pieces'],['body','Body pieces'],['grillz','Grillz and tooth gems'],['objects','Objects']];
+const TYPES=[['lockets','Lockets that open'],['pendants','Pendants'],['rings','Rings'],['earrings','Earrings'],['ear cuffs','Ear cuffs'],['necklaces','Necklaces'],['bracelets','Bracelets'],['charms','Charms'],['brooches','Brooches'],['hair','Hair pieces'],['body','Body pieces'],['grillz','Grillz and tooth gems'],['objects','Objects']];
 const PRICES=[['a','Under ₹3,000',0,3000],['b','₹3,000 to 10,000',3000,10000],['c','₹10,000 to 30,000',10000,30000],['d','Over ₹30,000',30000,1e12],['x','Not found']];
+const FANS=[['a','0–1k',0,1e3],['b','1–5k',1e3,5e3],['c','5–20k',5e3,2e4],['d','20–50k',2e4,5e4],['e','50–100k',5e4,1e5],['f','100k+',1e5,1e12],['x','Not found']];
+const FOCUS=[['j','Lockets'],['h','Lockets that open'],['w','Silver'],['m','For men'],['b','Added 25 Dec'],['a','Added 24 Dec']];
 const YEARS=[['a','2024 to 2026'],['b','2020 to 2023'],['c','Before 2020'],['x','Not found']];
 const VOTES=[['love','Love it'],['maybe','Maybe'],['no','Not for me']];
 const GOOD=['Design','Website','Photos','Marketing','Names','Custom orders'];
-const ORDERS=[['best','Best first'],['land','By country'],['new','Newest'],['low','Lowest price']];
+const ORDERS=[['best','Best first'],['fans','Most followers'],['few','Fewest followers'],['land','By country'],['new','Newest'],['low','Lowest price']];
 
 /* ---------- saved things ---------- */
 const KEY='jewel-idea-board',VIEW=KEY+'-view';
 let S={m:{},own:[]},canSave=true;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false;$('#warn').hidden=false}};
 try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(old&&old.m)S={m:old.m,own:old.own||[]};localStorage.setItem(KEY+'-t','1');localStorage.removeItem(KEY+'-t')}catch(e){canSave=false;$('#warn').hidden=false}
-let F={q:'',c:'',k:'',r:'',y:'',v:'',s:'',l:'',o:'best'};
+let F={q:'',c:'',k:'',r:'',y:'',v:'',s:'',l:'',i:'',j:'',h:'',w:'',m:'',a:'',b:'',o:'best'};
 try{F={...F,...JSON.parse(localStorage.getItem(VIEW)||'{}')}}catch(e){}
 const keepView=()=>{try{localStorage.setItem(VIEW,JSON.stringify(F))}catch(e){}};
 const M=id=>S.m[id]||{};
@@ -27,18 +29,26 @@ function setMark(id,change){
 
 /* ---------- shops ---------- */
 let D=[],BY={};
-const ownShop=o=>({i:o.id,n:o.n,c:o.c||'Added by you',p:'',u:o.u,g:'',y:null,b:'',f:0,k:[],s:[10],m:'',P:null,r:null,d:o.d||'A shop you added.',w:'',l:'',x:'',mine:1});
+const ownShop=o=>({i:o.id,n:o.n,c:o.c||'Added by you',p:'',u:o.u,g:'',y:null,b:'',f:0,k:[],s:[10],m:'',P:null,r:null,d:o.d||'A shop you added.',w:'',l:'',x:'',sv:0,mn:0,a:0,fo:null,mine:1});
 function gather(){
   D=[...SHOPS,...S.own.map(ownShop)];BY={};
-  for(const o of D){BY[o.i]=o;o.h=o.h||plain([o.n,o.c,o.p,o.m,o.d,o.w,o.l,o.k.join(' '),o.s.map(i=>STYLES[i]).join(' ')].join(' '))}
+  for(const o of D){BY[o.i]=o;o.h=o.h||plain([o.n,o.c,o.p,o.m,o.d,o.w,o.l,o.g,o.k.join(' '),o.s.map(i=>STYLES[i]).join(' '),['','men women unisex','men mens for men'][o.mn],o.lk?'locket lockets pendant pendants '+o.lk.map(z=>z[0]).join(' '):''].join(' '))}
 }
 const INLIST={};LISTS.forEach(([k,,l])=>l.forEach(i=>(INLIST[i]=INLIST[i]||{})[k]=1));
-const weight=o=>{const t=TOP.indexOf(o.i);if(t>-1)return 1000-t;let h=0;for(const c of o.i)h=(h*31+c.charCodeAt(0))%997;return (o.mine?500:0)+Object.keys(INLIST[o.i]||{}).length*60+(o.f?90:0)+(o.r?12:0)+h/20};
+const weight=o=>{const t=TOP.indexOf(o.i);if(t>-1)return 1000-t;let h=0;for(const c of o.i)h=(h*31+c.charCodeAt(0))%997;return (o.mine?500:0)+Object.keys(INLIST[o.i]||{}).length*60+(o.f?90:0)+o.sv*26+o.mn*17+(o.r?12:0)+h/20};
 const age=o=>o.f?'a':!o.y?'x':o.y>=2024?'a':o.y>=2020?'b':'c';
 const band=o=>!o.r?'x':PRICES.find(p=>o.r[0]>=p[2]&&o.r[0]<p[3])[0];
+const fanBand=o=>o.fo==null?'x':FANS.find(p=>o.fo>=p[2]&&o.fo<p[3])[0];
+const fans=n=>n>=1e6?(n/1e6).toFixed(n%1e6?1:0)+'M':n>=1e4?Math.round(n/1e3)+'K':n.toLocaleString('en-IN');
 const inr=n=>'₹'+n.toLocaleString('en-IN');
 const cut=(s,n)=>s.length>n?s.slice(0,n-1).trimEnd()+'…':s;
-const started=o=>o.x?o.x:!o.y?'':o.b==='shop'?'Oldest product in its shop is from '+o.y:o.b==='press'?'Started '+o.y+', says the press':'Started '+o.y;
+const started=o=>o.x?o.x:!o.y?'':o.b==='shop'?'Oldest product in its shop is from '+o.y:o.b==='by'?'Selling online since '+o.y+' or before':o.b==='press'?'Started '+o.y+', says the press':'Started '+o.y;
+/* lockets: each one is [name, link, price, currency, rupees, opens (1 yes, -1 no, 0 not said), sold out] */
+const money=z=>z[4]?(z[3]==='INR'?inr(z[4]):'About '+inr(z[4])):'Price on the shop’s page';
+const LOCKWORD=/^(lockets?|pendants?|taweez|medallions?|amulets?)$/;
+let words=[],listed=null,lockView=false; // lockView: cards name a locket instead of describing the shop
+const lockOf=o=>{const l=o.lk||[],w=words.filter(x=>!/^(lockets?|pendants?)$/.test(x)),hit=w.length?l.filter(z=>w.some(x=>plain(z[0]).includes(x))):[],s=hit.length?hit:l;
+  return ((F.h||F.k==='lockets')&&s.find(z=>z[5]===1))||(F.k==='pendants'&&s.find(z=>z[5]!==1))||s[0]||null};
 const place=o=>[o.p,o.c].filter(Boolean).join(', ');
 
 /* ---------- drawings: silver form by type, gem by style ---------- */
@@ -47,6 +57,8 @@ const silver=(d,w)=>`<g fill="none" stroke-linecap="round"><path stroke="var(--s
 const chain=d=>`<g fill="none" stroke-linecap="round"><path stroke="var(--sv3)" stroke-width="9" stroke-dasharray="11 10" d="${d}"/><path stroke="var(--sv1)" stroke-width="4" stroke-dasharray="11 10" d="${d}"/></g>`;
 const has=b=>b!=null;
 const FORMS={
+ lockets:(a,b)=>chain('M40 -8C80 60 130 96 200 104C270 96 320 60 360 -8')+silver('M192 118A10 10 0 1 1 208 118',5)+`<rect x="112" y="186" width="16" height="40" rx="5" fill="var(--sv3)"/><ellipse cx="200" cy="206" rx="78" ry="86" fill="var(--sv3)"/><ellipse cx="198" cy="203" rx="72" ry="80" fill="var(--sv2)"/><ellipse cx="190" cy="192" rx="54" ry="60" fill="var(--sv1)" opacity=".55"/><rect x="272" y="196" width="14" height="20" rx="5" fill="var(--sv3)"/>`+gem(a,152,158,96),
+ pendants:(a,b)=>chain('M40 -8C80 60 130 96 200 104C270 96 320 60 360 -8')+silver('M190 122A12 14 0 1 1 210 122',7)+gem(a,124,126,152),
  rings:(a,b)=>`<rect x="96" y="236" width="208" height="16" rx="8" fill="var(--tissue3)"/>${silver('M140 243A68 72 0 1 1 260 243',19)}${has(b)?gem(b,112,182,44):''}${gem(a,142,34,116)}`,
  earrings:(a,b)=>silver('M132 112V84C132 44 172 44 172 78',7)+silver('M268 112V84C268 44 308 44 308 78',7)+gem(a,80,106,104)+gem(has(b)?b:a,216,106,104),
  necklaces:(a,b)=>chain('M40 -8C60 90 120 150 200 160C280 150 340 90 360 -8')+(has(b)?gem(b,75,86,46)+gem(b,279,86,46):'')+`<circle cx="200" cy="162" r="9" fill="none" stroke="var(--sv3)" stroke-width="5"/>`+gem(a,143,164,114),
@@ -59,9 +71,9 @@ const FORMS={
  objects:(a,b)=>`<ellipse cx="200" cy="232" rx="132" ry="26" fill="var(--sv3)"/><ellipse cx="200" cy="225" rx="132" ry="26" fill="var(--sv2)"/><ellipse cx="200" cy="222" rx="106" ry="16" fill="var(--sv1)"/>${gem(a,136,92,128)}${has(b)?gem(b,254,166,58):''}`,
  grillz:(a,b)=>[0,1,2,3,4,5].map(i=>{const x=50+i*51,h=[84,104,116,116,104,84][i],y=[92,86,82,82,86,92][i];return `<rect x="${x}" y="${y}" width="46" height="${h}" rx="14" fill="var(--sv3)"/><rect x="${x+3}" y="${y+2}" width="40" height="${h-8}" rx="12" fill="var(--sv2)"/><rect x="${x+8}" y="${y+10}" width="8" height="${h-36}" rx="4" fill="var(--sv1)"/>`}).join('')+gem(a,144,112,66)+(has(b)?gem(b,204,116,56):'')
 };
-const jewel=o=>`<svg class="jewel" viewBox="0 0 400 300" aria-hidden="true">${(FORMS[o.k[0]]||FORMS.rings)(o.s[0]??10,o.s[1])}</svg>`;
+const jewel=(o,form)=>`<svg class="jewel" viewBox="0 0 400 300" aria-hidden="true">${(FORMS[form||o.k[0]]||FORMS.rings)(o.s[0]??10,o.s[1])}</svg>`;
 const shot=(u,big)=>`https://s0.wp.com/mshots/v1/${encodeURIComponent(u)}?w=${big?1200:640}&h=${big?900:480}`;
-const picture=(o,big)=>jewel(o)+(!o.z?`<img alt="" class="shot" data-src="${esc(shot(o.u,big))}"><svg class="gem" aria-hidden="true"><use href="#g${o.s[0]??10}"/></svg>`:'');
+const picture=(o,big,form)=>jewel(o,form)+(!o.z?`<img alt="" class="shot" data-src="${esc(shot(o.u,big))}"><svg class="gem" aria-hidden="true"><use href="#g${o.s[0]??10}"/></svg>`:'');
 const loadShot=(img,n=0)=>{img.dataset.n=n;img.src=img.dataset.src+(n?'&v='+n:'')};
 const eye='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){eye.unobserve(e.target);loadShot(e.target)}}),{rootMargin:'400px'}):null;
 const watch=r=>$$('img.shot',r).forEach(i=>eye?eye.observe(i):loadShot(i));
@@ -73,38 +85,48 @@ document.addEventListener('load',e=>{ // the picture service first sends a small
 },true);
 
 /* ---------- list of shops ---------- */
+const fits=(o,skip)=>{const m=M(o.i);return (!listed||listed.includes(o.i))&&(F.s===''||o.s.includes(+F.s))&&(!F.c||o.c===F.c)&&(!F.k||o.k.includes(F.k))&&(!F.r||band(o)===F.r)&&(!F.y||age(o)===F.y)
+  &&(skip==='i'||!F.i||F.i.includes(fanBand(o)))&&(skip==='w'||!F.w||o.sv>0)&&(skip==='m'||!F.m||o.mn>0)&&(skip==='a'||!F.a||o.a===1)&&(skip==='b'||!F.b||o.a===2)&&(skip==='j'||!F.j||!!o.lk)&&(skip==='h'||!F.h||o.k.includes('lockets'))
+  &&(!F.v||(F.v==='new'?!m.o&&!m.v&&!m.n:F.v==='note'?!!m.n:m.v===F.v))&&words.every(w=>o.h.includes(w))};
 function found(){
-  const q=plain(F.q).split(/\s+/).filter(Boolean),list=F.l&&(LISTS.find(l=>l[0]===F.l)||[])[2];
-  const r=D.filter(o=>{const m=M(o.i);return (!list||list.includes(o.i))&&(F.s===''||o.s.includes(+F.s))&&(!F.c||o.c===F.c)&&(!F.k||o.k.includes(F.k))&&(!F.r||band(o)===F.r)&&(!F.y||age(o)===F.y)
-    &&(!F.v||(F.v==='new'?!m.o&&!m.v&&!m.n:F.v==='note'?!!m.n:m.v===F.v))&&q.every(w=>o.h.includes(w))});
-  const by={best:(a,b)=>weight(b)-weight(a),land:(a,b)=>a.c.localeCompare(b.c)||weight(b)-weight(a),new:(a,b)=>(b.y||0)-(a.y||0)||weight(b)-weight(a),low:(a,b)=>(a.r?a.r[0]:1e12)-(b.r?b.r[0]:1e12)||weight(b)-weight(a)};
-  return r.sort(by[F.o]||by.best);
+  words=plain(F.q).split(/\s+/).filter(Boolean);listed=F.l&&(LISTS.find(l=>l[0]===F.l)||[])[2]||null;
+  lockView=!!(F.j||F.h||F.l==='lock'||F.k==='lockets'||F.k==='pendants'||words.some(w=>LOCKWORD.test(w)));
+  const cost=o=>{const z=lockView&&o.lk?lockOf(o):0;return z===0?(o.r?o.r[0]:1e12):z&&z[4]||1e12};
+  const w=(a,b)=>weight(b)-weight(a),by={best:w,fans:(a,b)=>(b.fo??-1)-(a.fo??-1)||w(a,b),few:(a,b)=>(a.fo??1e12)-(b.fo??1e12)||w(a,b),land:(a,b)=>a.c.localeCompare(b.c)||w(a,b),new:(a,b)=>(b.y||0)-(a.y||0)||w(a,b),low:(a,b)=>cost(a)-cost(b)||w(a,b)};
+  return D.filter(o=>fits(o)).sort(by[F.o]||w);
 }
 const icon=v=>`<svg aria-hidden="true"><use href="#i-${v}"/></svg>`;
 const mark=m=>m.v?`<span class="mark ${m.v}" title="${esc(VOTES.find(x=>x[0]===m.v)[1])}">${icon(m.v)}</span>`:m.n?`<span class="mark" title="Has a note">${icon('pen')}</span>`:'';
-const when=o=>o.f?`<span class="new">New, ${o.y}</span>`:o.y?(o.b==='shop'?'since about '+o.y:'since '+o.y):'';
-function card(o){const m=M(o.i),w=when(o);
-  return `<article class="card${m.o&&!m.v&&!m.n?' seen':''}"><span class="pic">${picture(o)}${mark(m)}</span><h3><a href="#shop-${esc(o.i)}">${esc(o.n)}</a></h3><p class="where">${esc(cut(place(o),44))}${w?', '+w:''}</p><p class="diff">${esc(o.d)}</p>${m.n?`<p class="scrap">${esc(m.n)}</p>`:''}</article>`}
+const when=o=>o.f?`<span class="new">New, ${o.y}</span>`:o.y?(o.b==='shop'?'since about '+o.y:o.b==='by'?'since '+o.y+' or before':'since '+o.y):'';
+function card(o){const m=M(o.i),w=when(o),lk=lockView&&!!o.lk,z=lk?lockOf(o):null;
+  const pic=picture(o,0,lk?(o.lq===1?'lockets':'pendants'):'');
+  const about=!lk?`<p class="diff">${esc(o.d)}</p>`:z?`<p class="lname">${esc(z[0])}<span>${money(z)}${z[5]===1?', opens':''}${z[6]?', sold out':''}</span></p>`:'<p class="lname"><span>See their pendants</span></p>';
+  return `<article class="card${m.o&&!m.v&&!m.n?' seen':''}"><span class="pic">${pic}${mark(m)}${o.fo==null?'':`<span class="fans">${fans(o.fo)} followers</span>`}</span><h3><a href="#shop-${esc(o.i)}">${esc(o.n)}</a></h3><p class="where">${esc(cut(place(o),44))}${w?', '+w:''}${o.mn===2?', <span class="men">for men</span>':''}</p>${about}${m.n?`<p class="scrap">${esc(m.n)}</p>`:''}</article>`}
 let now=[];
 function drawGrid(){
   now=found();const g=$('#grid');let h='',land='';
-  const n=c=>now.filter(o=>o.c===c).length,all=c=>D.filter(o=>o.c===c).length;
+  const tally=l=>l.reduce((m,o)=>(m[o.c]=(m[o.c]||0)+1,m),{}),here=tally(now),all=tally(D);
   for(const o of now){
-    if(F.o==='land'&&o.c!==land){land=o.c;const t=all(land);h+=`<div class="land"><h2>${esc(land)}</h2><span>${n(land)} ${n(land)===1?'shop':'shops'}${t<3&&!o.mine?`, only ${t} good ${t===1?'one':'ones'} found so far`:''}</span></div>`}
+    if(F.o==='land'&&o.c!==land){land=o.c;const t=all[land],n=here[land];h+=`<div class="land"><h2>${esc(land)}</h2><span>${n} ${n===1?'shop':'shops'}${t<3&&!o.mine?`, only ${t} good ${t===1?'one':'ones'} found so far`:''}</span></div>`}
     h+=card(o);
   }
   g.innerHTML=h||`<div class="empty"><p><strong>No shop fits all of these filters.</strong> Take one away, or start again.</p><button class="go" type="button" data-clear>Clear filters</button></div>`;
   watch(g);
   $('#hits').textContent=now.length+(now.length===1?' shop':' shops');
-  $('#clear').hidden=!(F.q||F.c||F.k||F.r||F.y||F.v||F.s!==''||F.l);
+  $('#clear').hidden=!(F.q||F.c||F.k||F.r||F.y||F.v||F.s!==''||F.l||F.i||F.j||F.h||F.w||F.m||F.a||F.b);
   $$('#tray button').forEach(b=>b.setAttribute('aria-pressed',F.s===b.dataset.s));
-  $$('#quick button').forEach(b=>b.setAttribute('aria-pressed',F.l===b.dataset.l));
+  $$('#quick [data-l]').forEach(b=>b.setAttribute('aria-pressed',F.l===b.dataset.l));
   $$('#sort button').forEach(b=>b.setAttribute('aria-pressed',F.o===b.dataset.o));
+  // the numbers on these buttons follow the other filters, so nobody lands on an empty page
+  const left=skip=>D.filter(o=>fits(o,skip)),byFans={};for(const o of left('i')){const b=fanBand(o);byFans[b]=(byFans[b]||0)+1}
+  $$('#fans button').forEach(b=>{const n=byFans[b.dataset.i]||0;b.setAttribute('aria-pressed',F.i.includes(b.dataset.i));b.classList.toggle('none',!n);$('b',b).textContent=n});
+  const has={w:o=>o.sv>0,m:o=>o.mn>0,a:o=>o.a===1,b:o=>o.a===2,j:o=>!!o.lk,h:o=>o.k.includes('lockets')};
+  $$('#quick [data-f]').forEach(b=>{const k=b.dataset.f;b.setAttribute('aria-pressed',!!F[k]);$('b',b).textContent=left(k).filter(has[k]).length});
   keepView();
 }
 function counts(){
   const all=D.length,op=D.filter(o=>M(o.i).o||M(o.i).v||M(o.i).n).length,lv=D.filter(o=>M(o.i).v==='love').length,nt=D.filter(o=>M(o.i).v||M(o.i).n||(M(o.i).g||[]).length).length;
-  $('#count').textContent=`${all} small, unusual jewellery shops from ${new Set(SHOPS.map(o=>o.c)).size} countries.`;
+  $('#count').textContent=`${all} small, unusual jewellery shops from ${new Set(SHOPS.map(o=>o.c)).size} countries: ${D.filter(o=>o.sv).length} work in silver, ${D.filter(o=>o.mn).length} make pieces for men and ${D.filter(o=>o.lk).length} have lockets or pendants.`;
   $('#fill').style.width=(op/all*100)+'%';
   $('#done').textContent=op?`You have opened ${op} of ${all}${lv?` and love ${lv}`:''}.`:'Your marks and notes save by themselves.';
   $('#begin').textContent=op?'Continue one by one':'Go one by one';
@@ -112,7 +134,8 @@ function counts(){
 }
 function controls(){
   $('#tray').innerHTML=STYLES.map((s,i)=>`<button type="button" class="slot" data-s="${i}" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#g${i}"/></svg>${esc(s)}</button>`).join('');
-  $('#quick').innerHTML=LISTS.map(([k,n,l])=>`<button type="button" class="chip" data-l="${k}" aria-pressed="false">${esc(n)} (${l.length})</button>`).join('');
+  $('#quick').innerHTML=FOCUS.map(([k,n])=>`<button type="button" class="chip big" data-f="${k}" aria-pressed="false">${n} <b></b></button>`).join('')+LISTS.map(([k,n,l])=>`<button type="button" class="chip" data-l="${k}" aria-pressed="false">${esc(n)} <b>${l.length}</b></button>`).join('');
+  $('#fans').innerHTML='<span>Instagram followers</span>'+FANS.map(([k,n])=>`<button type="button" class="chip" data-i="${k}" aria-pressed="false">${n} <b></b></button>`).join('');
   $('#sort').innerHTML=ORDERS.map(([k,n])=>`<button type="button" data-o="${k}" aria-pressed="false">${n}</button>`).join('');
   options();
 }
@@ -130,6 +153,7 @@ function options(){
 /* ---------- one shop ---------- */
 let Q=[],Qname='',cur=null,away=null;
 const link=u=>/^https?:\/\//i.test(u)?u:'https://'+u;
+const lockets=o=>!o.lk?'':`<div class="lockets"><h3>${o.lq===1?'Lockets here':'Pendants here'}</h3>${o.lk.length?`<ul>${o.lk.map(z=>`<li><a href="${esc(z[1])}" target="_blank" rel="noopener noreferrer" data-visit><b>${esc(z[0])}</b><span>${money(z)}${z[3]&&z[3]!=='INR'?` (${z[3]} ${z[2].toLocaleString('en')})`:''}${z[5]===1?', opens':z[5]===-1?', does not open':''}${z[6]?', sold out':''}</span>${icon('out')}</a></li>`).join('')}</ul>`:''}${o.lp?`<p class="more"><a href="${esc(o.lp)}" target="_blank" rel="noopener noreferrer" data-visit>${o.lq===1?'See all their lockets':o.lk.length?'See all their pendants':'Open their pendant page'}</a></p>`:''}</div>`;
 function drawReader(id){
   const o=BY[id];cur=id;const m={v:'',g:[],n:'',...M(id)};
   if(!Q.includes(id)){Q=found().map(x=>x.i);Qname='';if(!Q.includes(id)){Q=D.map(x=>x.i)}}
@@ -138,10 +162,11 @@ function drawReader(id){
   const fact=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'';
   const say=(a,b)=>b?`<div><h3>${a}</h3><p>${esc(b)}</p></div>`:'';
   $('#reader').innerHTML=`<div class="pager"><a class="go line" href="#shops">Back to all shops</a><p class="mid">${at+1} of ${Q.length}${Qname?' in '+esc(Qname):''}</p><div class="turn"><button type="button" class="go line" data-turn="-1"${at<1?' disabled':''}>Previous</button><button type="button" class="go line" data-turn="1"${at>=Q.length-1?' disabled':''}>Next shop</button></div></div>
-  <div class="pair"><div>
+  <div class="pair${o.lk&&o.lk.length&&(lockView||/locket|inside/i.test(Qname))?' lockfirst':''}"><div>
    <a class="pic" href="${esc(link(o.u))}" target="_blank" rel="noopener noreferrer" data-visit aria-label="Open the website of ${esc(o.n)}">${picture(o,1)}</a>
-   <div class="links"><a class="go" href="${esc(link(o.u))}" target="_blank" rel="noopener noreferrer" data-visit>Open website ${icon('out').replace('<svg','<svg width="20" height="20"')}</a>${o.g?`<a class="go line" href="https://www.instagram.com/${esc(o.g)}/" target="_blank" rel="noopener noreferrer" data-visit>Instagram</a>`:''}</div>
-   <dl class="facts">${fact('Sells',types)}${fact('Style',o.mine?'':o.s.map(i=>STYLES[i]).join(' / '))}${fact('Made of',o.m)}${fact('Most pieces',price)}${fact('Age',yr||(o.mine?'':'Start year not found'))}</dl>
+   <div class="links"><a class="go" href="${esc(link(o.u))}" target="_blank" rel="noopener noreferrer" data-visit>Open website ${icon('out').replace('<svg','<svg width="20" height="20"')}</a>${o.g?`<a class="go line" href="https://www.instagram.com/${esc(o.g)}/" target="_blank" rel="noopener noreferrer" data-visit>Instagram${o.fo==null?'':`, ${fans(o.fo)} followers`}</a>`:o.mine?'':`<a class="go line" href="https://www.google.com/search?q=${encodeURIComponent(o.n+' jewellery instagram')}" target="_blank" rel="noopener noreferrer">Look for its Instagram</a>`}</div>
+   ${lockets(o)}
+   <dl class="facts">${fact('Sells',types)}${fact('Style',o.mine?'':o.s.map(i=>STYLES[i]).join(' / '))}${fact('Made of',o.m)}${fact('For',['','Women and men','Men first'][o.mn])}${fact('Most pieces',price)}${fact('Age',yr||(o.mine?'':'Start year not found'))}</dl>
    ${o.mine?'<p class="drop"><button type="button" class="plain" data-drop>Remove this shop</button></p>':''}
   </div><div>
    <h2 tabindex="-1">${esc(o.n)}</h2><p class="where">${esc(place(o))}${o.f?`, <span class="new">new in ${o.y}</span>`:''}</p>
@@ -182,6 +207,8 @@ $('#selling').innerHTML=`<h2>How these shops sell</h2><p class="intro">${WAYS.le
 $('#old').innerHTML=`<h2>Old jewellery you are free to copy</h2><p class="intro">The shops on this board are for ideas: their exact pieces belong to them. The museum pieces below are different. Their designs are old enough to belong to everyone, and these museums give the photos away for any use, so you can rebuild a shape in 3D, change it and sell it.</p>
  <div class="museum">${MUSEUMS.map(([n,t,l])=>`<article><h3>${esc(n)}</h3><p>${esc(t)}</p><div class="hits">${l.map(([a,c,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a)} <b>${esc(c)}</b></a>`).join('')}</div></article>`).join('')}</div>
  <p class="small" style="margin-top:12px">The numbers are how many free pieces each search showed on 23 December 2026.</p>
+ <h2 class="sub">Old lockets, free to copy</h2><p class="intro">These are from the Met in New York, which gives the photos away for any use. The silver one with the winged lion is a good first 3D exercise. Press a locket for the big photo and its size.</p>
+ <div class="oldl">${OLDLOCKETS.map(([n,d,m,u,p])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="pic"><img alt="" loading="lazy" decoding="async" src="${esc(p)}"></span><b>${esc(n)}</b><span>${esc(d)}. ${esc(m)}.</span></a>`).join('')}</div>
  <h2 class="sub">Where new designers appear first</h2><p class="intro">Look here every few weeks, and add the good ones to your board from My notes.</p>
  <ul class="spots">${SPOTS.map(([n,u,t])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a><p>${esc(t)}</p></li>`).join('')}</ul>`;
 
@@ -207,8 +234,8 @@ function asText(){
 }
 function asCsv(){
   const c=v=>{let s=String(v??'');if(/^[=+\-@\t]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const rows=noted().map(o=>{const m=M(o.i);return [o.n,o.c,o.p,link(o.u),o.g?'https://www.instagram.com/'+o.g+'/':'',(VOTES.find(v=>v[0]===m.v)||[,''])[1],(m.g||[]).join(', '),m.n,o.d,o.w,o.r?o.r[0]:'',o.r?o.r[1]:'']});
-  return '\ufeff'+[['Shop','Country','City','Website','Instagram','My mark','Good for','My note','What is different','How they sell it','Price from (INR)','Price to (INR)'],...rows].map(r=>r.map(c).join(',')).join('\r\n');
+  const rows=noted().map(o=>{const m=M(o.i);return [o.n,o.c,o.p,link(o.u),o.g?'https://www.instagram.com/'+o.g+'/':'',o.fo??'',(VOTES.find(v=>v[0]===m.v)||[,''])[1],(m.g||[]).join(', '),m.n,o.d,o.w,o.r?o.r[0]:'',o.r?o.r[1]:'',o.lk&&o.lk[0]?o.lk[0][0]:'',o.lk&&o.lk[0]?o.lk[0][1]:o.lp||'']});
+  return '\ufeff'+[['Shop','Country','City','Website','Instagram','Followers (Dec 2026)','My mark','Good for','My note','What is different','How they sell it','Price from (INR)','Price to (INR)','Locket or pendant','Its link'],...rows].map(r=>r.map(c).join(',')).join('\r\n');
 }
 async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
@@ -267,14 +294,15 @@ addEventListener('hashchange',route);
 
 /* ---------- controls ---------- */
 const refilter=()=>{Qname='';Q=[];drawGrid();counts()};
-function clearAll(){F={...F,q:'',c:'',k:'',r:'',y:'',v:'',s:'',l:''};options();refilter()}
+function clearAll(){F={...F,q:'',c:'',k:'',r:'',y:'',v:'',s:'',l:'',i:'',j:'',h:'',w:'',m:'',a:'',b:''};options();refilter()}
 $('#tray').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.s=F.s===b.dataset.s?'':b.dataset.s;refilter();if(F.s!=='')$('.tabs').scrollIntoView({behavior:'smooth',block:'start'})}});
-$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.l=F.l===b.dataset.l?'':b.dataset.l;refilter()}});
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.f;if(k)F[k]=F[k]?'':'1';else F.l=F.l===b.dataset.l?'':b.dataset.l;refilter()});
+$('#fans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.i;F.i=F.i.includes(k)?F.i.replace(k,''):F.i+k;refilter()});
 $('#sort').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.o=b.dataset.o;refilter()}});
 let typing;$('#q').addEventListener('input',e=>{clearTimeout(typing);typing=setTimeout(()=>{F.q=e.target.value;refilter()},160)});
 for(const k of 'ckryv')$('#f-'+k).addEventListener('change',e=>{F[k]=e.target.value;refilter()});
 $('#clear').addEventListener('click',clearAll);
-const setQueue=()=>{Q=found().map(o=>o.i);if(!Q.length)Q=D.map(o=>o.i);const l=LISTS.find(l=>l[0]===F.l);Qname=l?l[1]:F.s!==''?STYLES[+F.s]:F.c||''};
+const setQueue=()=>{Q=found().map(o=>o.i);if(!Q.length)Q=D.map(o=>o.i);const l=LISTS.find(l=>l[0]===F.l);Qname=l?l[1]:F.s!==''?STYLES[+F.s]:F.c||[F.h?'lockets that open':F.j&&'lockets',F.w&&'silver',F.m&&'for men',F.b&&'added 25 Dec',F.a&&'added 24 Dec',F.i&&FANS.filter(f=>F.i.includes(f[0])).map(f=>f[1]).join(' and ')+(F.i==='x'?'':' followers')].filter(Boolean).join(', ')};
 $('#grid').addEventListener('click',e=>{if(e.target.closest('.card a'))setQueue()},true);
 const fresh=i=>!M(i).o&&!M(i).v&&!M(i).n;
 $('#begin').addEventListener('click',()=>{setQueue();goTo(Q.find(fresh)||Q[0])});

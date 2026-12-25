@@ -56,6 +56,11 @@ button{cursor:pointer}
 .chip{border:2px solid var(--tissue3);background:transparent;border-radius:999px;min-height:44px;padding:4px 16px;font-weight:500;line-height:1.2}
 .chip:hover{background:var(--tissue2)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip b{font-weight:400;opacity:.72;margin-left:3px}
+.chip.big{border-color:var(--ink);font-weight:700}
+.chip.none:not([aria-pressed=true]){opacity:.45}
+.fanrow{padding-top:12px}
+.fanrow span{font-weight:700;margin-right:4px}
 .filters{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(5,minmax(0,1.2fr));gap:10px;padding-top:14px}
 .filters label{display:grid;gap:2px;font-size:14px;color:var(--mute)}
 select,input[type=text],input[type=url],input[type=search]{width:100%;height:46px;border:1.5px solid var(--tissue3);border-radius:8px;background:var(--field);padding:0 12px;font-size:16px;color:var(--ink)}
@@ -69,13 +74,15 @@ select option{color:#20122E;background:#fff}
 
 /* shop cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,258px),1fr));gap:36px 24px;padding-bottom:64px}
-.card{position:relative;display:flex;flex-direction:column}
+.card{position:relative;display:flex;flex-direction:column;content-visibility:auto;contain-intrinsic-size:auto 400px}
 .pic{position:relative;display:block;aspect-ratio:4/3;background:var(--tissue);overflow:hidden}
 .pic svg.jewel{position:absolute;inset:0;width:100%;height:100%}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .35s;background:#fff}
 .pic img.ok{opacity:1}
 .pic .gem{position:absolute;left:8px;bottom:8px;width:42px;height:42px;padding:5px;border-radius:50%;background:var(--velvet);opacity:0;transition:opacity .35s}
 .pic img.ok~.gem{opacity:1}
+.fans{position:absolute;right:8px;bottom:8px;background:#fff;color:#20122E;font-size:14px;font-weight:700;line-height:1.3;padding:3px 10px;border-radius:999px}
+.men{color:var(--ink);font-weight:700}
 .card h3{font-size:23px;margin-top:12px;overflow-wrap:anywhere}
 .card h3 a{text-decoration:none}
 .card h3 a::after{content:"";position:absolute;inset:0}
@@ -92,6 +99,10 @@ select option{color:#20122E;background:#fff}
 .land h2{font-size:32px}
 .empty{grid-column:1/-1;background:var(--tissue2);padding:28px;display:grid;gap:12px;justify-items:start}
 
+/* the locket line on a card */
+.card .lname{font-size:17px;line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.card .lname span{display:block;font-weight:400;font-size:16px;color:var(--mute)}
+
 /* one shop */
 .reader{padding-block:14px 56px}
 .pager{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding-bottom:14px}
@@ -102,6 +113,18 @@ select option{color:#20122E;background:#fff}
 .pair .pic{aspect-ratio:4/3}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .links .go:first-child{flex:1 1 220px}
+.lockets{margin-top:24px}
+.lockets h3{font-size:25px}
+.lockets ul{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.lockets li a{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:1px 16px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;line-height:1.35}
+.lockets li b{font-size:18px;overflow-wrap:anywhere}
+.lockets li span{font-size:16px;color:var(--mute)}
+.lockets li svg{grid-area:1/2/3/3;width:20px;height:20px}
+.oldl .pic{aspect-ratio:1}
+.oldl .pic img{opacity:1;object-position:center}
+.lockets li a:hover b,.oldl a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.more{margin-top:10px;font-weight:700}
+.more a{display:inline-block;padding:8px 0;text-underline-offset:4px}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:18px 0 0;font-size:16px}
 .facts dt{color:var(--mute)}
 .facts dd{margin:0}
@@ -158,6 +181,10 @@ select option{color:#20122E;background:#fff}
 .hits a:hover{background:#F2ECFF;color:#20122E}
 .hits b{font-weight:400;opacity:.75}
 .museum :focus-visible{outline-color:#FFD968}
+.oldl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,176px),1fr));gap:26px 20px;margin-top:20px}
+.oldl a{display:block;text-decoration:none;font-size:15px;line-height:1.38}
+.oldl b{display:block;margin:9px 0 1px;font-size:17px}
+.oldl a>span:last-child{color:var(--mute)}
 .spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px 28px;margin-top:18px;padding:0;list-style:none}
 .spots a{font:400 22px/1.2 "Yatra One",Mukta,serif}
 .sub{font-size:clamp(26px,2.8vw,34px)!important;margin-top:46px}
@@ -182,6 +209,14 @@ select option{color:#20122E;background:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:8px;font-weight:500;z-index:60;max-width:calc(100vw - 32px);width:max-content}
 .warn{background:var(--cloth);color:var(--clothink);padding:10px 0}
 
+/* opened from a list of lockets: the locket comes before the shop's picture */
+@media (min-width:801px){
+ .lockfirst>div:first-child{display:flex;flex-direction:column}
+ .lockfirst .lockets{order:1;margin-top:0}
+ .lockfirst .links{order:2;margin-top:18px}
+ .lockfirst>div>.pic{order:3;margin-top:24px}
+ .lockfirst .facts,.lockfirst .drop{order:4}
+}
 @media (max-width:1020px){
  .top>.wrap{grid-template-columns:minmax(0,1fr)}
  .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -193,14 +228,17 @@ select option{color:#20122E;background:#fff}
  .pair h2{order:1}
  .pair .where{order:2;margin-bottom:12px}
  .pair .pic{order:3}
+ .pair.lockfirst .lockets{order:3;margin-top:0}
+ .pair.lockfirst>div>.pic{order:5;margin-top:22px}
  .pair .links{order:4}
- .pair .tell{order:5}
- .pair .vote{order:6}
- .pair .good{order:7}
- .pair .note{order:8}
- .pair .keys{order:9}
- .pair .facts{order:10}
- .pair .drop{order:11}
+ .pair .lockets{order:5}
+ .pair .tell{order:6}
+ .pair .vote{order:7}
+ .pair .good{order:8}
+ .pair .note{order:9}
+ .pair .keys{order:10}
+ .pair .facts{order:11}
+ .pair .drop{order:12}
  .way{grid-template-columns:minmax(0,1fr)}
  .add form{grid-template-columns:minmax(0,1fr)}
 }
@@ -214,6 +252,9 @@ select option{color:#20122E;background:#fff}
  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
  .quick{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
  .quick>*{flex:none}
+ .fanrow{flex-wrap:wrap;margin-inline:0;padding-inline:0;gap:6px}
+ .fanrow span{flex:0 0 100%}
+ .fanrow .chip{min-height:42px;padding-inline:12px}
  .grid{grid-template-columns:minmax(0,1fr);gap:32px}
  .museum{grid-template-columns:minmax(0,1fr)}
  .rows li{grid-template-columns:40px minmax(0,1fr)}
